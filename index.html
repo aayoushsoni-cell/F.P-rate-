@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FP rate" />
+  <title>FP rate - Live Silver & Jewellery Rate</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='64' font-family='Arial,sans-serif' font-size='48' font-weight='bold' fill='%23e2e8f0' text-anchor='middle'%3EFP%3C/text%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: #0b1120; color: #f8fafc; min-height: 100vh; padding-bottom: 92px; }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .brand-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #f8fafc, #94a3b8);
+      color: #0f172a; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-name { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; color: #f8fafc; }
+    .subtitle { font-size: 13px; color: #94a3b8; margin-top: 6px; }
+
+    .live-bar {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 12px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 12px; color: #6ee7b7; font-weight: 600;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+    /* Notice Banner */
+    .notice {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fde047;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Section title & Refresh */
+    .top-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding: 0 2px;
+    }
+    .section-title { font-size: 14px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.6px; }
+    .refresh-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    /* Rate Cards */
+    .rates-list { display: flex; flex-direction: column; gap: 12px; }
+    .rate-card {
+      background: linear-gradient(145deg, #1e293b, #162032);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .rate-card.jewellery {
+      border-color: rgba(250, 204, 21, 0.45);
+      background: linear-gradient(145deg, #24211b, #171c2b);
+    }
+    .item-info { flex: 1; }
+    .item-name { font-size: 16px; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+    .item-unit { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .item-note {
+      display: inline-block; margin-top: 6px; font-size: 11px;
+      padding: 3px 8px; border-radius: 6px; background: rgba(148, 163, 184, 0.15); color: #cbd5e1;
+    }
+    .item-note.up { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .item-note.down { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .price-box { text-align: right; }
+    .price-value { font-size: 22px; font-weight: 800; color: #f1f5f9; white-space: nowrap; }
+    .rate-card.jewellery .price-value { color: #fde047; }
+
+    /* Footer Status & Admin Trigger */
+    .footer-meta {
+      margin-top: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 4px;
+    }
+    .status-text { font-size: 12px; color: #64748b; }
+    .admin-trigger {
+      background: transparent; border: 1px solid #1e293b; color: #64748b;
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; cursor: pointer;
+    }
+    .admin-trigger:hover { color: #cbd5e1; border-color: #334155; }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #1e293b;
+      padding: 12px 16px;
+      display: flex; justify-content: center;
+      z-index: 10;
+    }
+    .bottom-inner { width: 100%; max-width: 480px; display: flex; gap: 10px; }
+    .btn {
+      flex: 1; border: none; border-radius: 12px; padding: 13px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; text-align: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-wa { background: #16a34a; color: #ffffff; }
+    .btn-share { background: #1e293b; color: #f8fafc; border: 1px solid #334155; flex: 0.55; }
+
+    /* Admin Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 100; padding: 10px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid #334155; border-radius: 18px;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #1e293b;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .close-btn {
+      background: #1e293b; color: #cbd5e1; border: none; border-radius: 8px;
+      padding: 6px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
+    .field input {
+      width: 100%; background: #1e293b; border: 1px solid #334155; color: #f8fafc;
+      border-radius: 10px; padding: 10px 12px; font-size: 15px; outline: none;
+    }
+    .field input:focus { border-color: #38bdf8; }
+    .inline-row { display: flex; gap: 8px; }
+    .small-btn {
+      background: #334155; color: #f8fafc; border: none; border-radius: 10px;
+      padding: 0 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .edit-card {
+      background: #162032; border: 1px solid #334155; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .edit-card input {
+      width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc;
+      border-radius: 8px; padding: 8px 10px; font-size: 14px;
+    }
+    .edit-card-top { display: flex; gap: 8px; align-items: center; }
+    .del-btn {
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .add-item-btn {
+      width: 100%; background: #1e293b; color: #38bdf8; border: 1px dashed #38bdf8;
+      border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .save-btn {
+      width: 100%; background: #2563eb; color: #ffffff; border: none;
+      border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .admin-msg { font-size: 12px; margin-top: 10px; text-align: center; min-height: 18px; }
+    .admin-msg.ok { color: #6ee7b7; }
+    .admin-msg.err { color: #fca5a5; }
+    .token-saved-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; color: #6ee7b7;
+    }
+    .reset-token-btn {
+      background: transparent; border: none; color: #fca5a5; font-size: 11px;
+      text-decoration: underline; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="brand-row">
+        <div class="logo-badge">FP</div>
+        <div class="brand-name">FP rate</div>
+      </div>
+      <div class="subtitle">Aaj ka Live Silver &amp; Jewellery Rate</div>
+      <div class="live-bar">
+        <span class="dot"></span>
+        <span id="updateTime">Updated: Aaj</span>
+      </div>
+    </div>
+
+    <div id="noticeBox" class="notice"></div>
+
+    <div class="top-actions">
+      <div class="section-title">Today's Rates</div>
+      <button class="refresh-btn" onclick="loadRates(true)">&#x21bb; Refresh Rate</button>
+    </div>
+
+    <div id="ratesList" class="rates-list"></div>
+
+    <div class="footer-meta">
+      <div id="statusText" class="status-text">Rates load ho rahe hain...</div>
+      <button class="admin-trigger" onclick="openAdmin()">&#x1F512; Admin</button>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn btn-wa" onclick="openWhatsApp()">WhatsApp par Book Karein</button>
+      <button class="btn btn-share" onclick="shareRates()">Share</button>
+    </div>
+  </div>
+
+  <!-- Admin Update Panel -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">FP rate — Live Update Panel</div>
+        <button class="close-btn" onclick="closeAdmin()">Band Karein</button>
+      </div>
+
+      <div id="tokenInputWrap" class="field">
+        <label>GitHub Secret Token (Sirf 1 baar dalna hai)</label>
+        <input id="ghTokenInput" type="password" placeholder="github_pat_... yahan paste karein" />
+      </div>
+
+      <div id="tokenSavedWrap" class="token-saved-row" style="display:none;">
+        <span>&#x2705; Admin Key is phone par saved hai</span>
+        <button class="reset-token-btn" onclick="clearToken()">Badlein / Hatayein</button>
+      </div>
+
+      <div class="field">
+        <label>Update Time</label>
+        <div class="inline-row">
+          <input id="editTime" type="text" placeholder="Jaise: 4 Dec, 5:00 PM" />
+          <button class="small-btn" onclick="setNowTime()">Abhi ka Time</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Notice / Message (Khali chhod sakte hain)</label>
+        <input id="editNotice" type="text" placeholder="Jaise: Rates GST ke bina hain" />
+      </div>
+
+      <div class="field">
+        <label>Aapka WhatsApp Number (91 ke sath)</label>
+        <input id="editWhatsapp" type="tel" placeholder="919876543210" />
+      </div>
+
+      <div class="field">
+        <label>Silver &amp; Jewellery Rates</label>
+        <div id="editItemsContainer"></div>
+      </div>
+
+      <button class="add-item-btn" onclick="addEditRow()">+ Naya Item Jodein</button>
+      <button id="saveLiveBtn" class="save-btn" onclick="saveLiveRates()">Save &amp; Live Karein</button>
+      <div id="adminMsg" class="admin-msg"></div>
+    </div>
+  </div>
+
+  <script>
+    // Aapki GitHub Repository Settings
+    const GH_OWNER = "aayoushsoni-cell";
+    const GH_REPO = "F.P-rate-";
+    const GH_BRANCH = "main";
+    const DATA_FILE = "rates.json";
+    const TOKEN_KEY = "fp_rate_gh_token";
+
+    const DEFAULT_DATA = {
+      updateTime: "Aaj (Demo)",
+      notice: "Aaj ke rates GST ke bina hain. Rate confirm ya order karne ke liye WhatsApp karein.",
+      whatsapp: "919876543210",
+      rates: [
+        { item: "Silver 999 (Chandi Bar)", unit: "Per 1 Kg", rate: "₹95,500", note: "Live" },
+        { item: "Silver 999 (Chandi)", unit: "Per 10 Gram", rate: "₹955", note: "Live" },
+        { item: "Jewellery Rate (Silver)", unit: "Per 10 Gram", rate: "₹980", note: "Making alag" },
+        { item: "Silver 925 Jewellery", unit: "Per 10 Gram", rate: "₹910", note: "Hallmark" }
+      ]
+    };
+
+    let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function encodeBase64Unicode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return btoa(binary);
+    }
+
+    function decodeBase64Unicode(b64) {
+      const clean = String(b64 || "").replace(/\s/g, "");
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function renderApp(data, statusMessage) {
+      currentData = data;
+      document.getElementById("updateTime").textContent = "Updated: " + (data.updateTime || "Aaj");
+
+      const noticeBox = document.getElementById("noticeBox");
+      if (data.notice && data.notice.trim() !== "") {
+        noticeBox.textContent = data.notice;
+        noticeBox.style.display = "block";
+      } else {
+        noticeBox.style.display = "none";
+      }
+
+      const listEl = document.getElementById("ratesList");
+      listEl.innerHTML = "";
+
+      (data.rates || []).forEach(r => {
+        const isJewellery = (r.item || "").toLowerCase().includes("jewellery");
+        const noteLower = (r.note || "").toLowerCase();
+        let noteClass = "item-note";
+        if (noteLower.includes("up") || noteLower.includes("+")) noteClass += " up";
+        if (noteLower.includes("down") || noteLower.includes("-")) noteClass += " down";
+
+        const card = document.createElement("div");
+        card.className = "rate-card" + (isJewellery ? " jewellery" : "");
+        card.innerHTML = `
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(r.item)}</div>
+            <div class="item-unit">${escapeHtml(r.unit)}</div>
+            ${r.note ? `<div class="${noteClass}">${escapeHtml(r.note)}</div>` : ""}
+          </div>
+          <div class="price-box">
+            <div class="price-value">${escapeHtml(r.rate)}</div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.getElementById("statusText").textContent = statusMessage;
+    }
+
+    async function loadRates(manual = false) {
+      const statusEl = document.getElementById("statusText");
+      statusEl.textContent = manual ? "Naya rate check ho raha hai..." : "Live rates load ho rahe hain...";
+
+      // 1. Seedha GitHub API se taza rates.json padhein (instant update ke liye)
+      try {
+        const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${DATA_FILE}?ref=${GH_BRANCH}&t=${Date.now()}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          const decoded = JSON.parse(decodeBase64Unicode(json.content));
+          renderApp(decoded, "FP rate • Live synced");
+          return;
+        }
+      } catch (e) {
+        // Fallback par jayenge
+      }
+
+      // 2. Fallback: GitHub Pages wali rates.json file padhein
+      try {
+        const pageRes = await fetch(`./${DATA_FILE}?t=${Date.now()}`, { cache: "no-store" });
+        if (pageRes.ok) {
+          const decoded = await pageRes.json();
+          renderApp(decoded, "FP rate • Live");
+          return;
+        }
+      } catch (e) {
+        // Default demo data dikhayenge
+      }
+
+      renderApp(currentData, "Demo Mode • Admin se pehla rate save karein");
+    }
+
+    // ================= ADMIN PANEL LOGIC =================
+    function formatNowTime() {
+      const now = new Date();
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const day = now.getDate();
+      const mon = months[now.getMonth()];
+      let hrs = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, "0");
+      const ampm = hrs >= 12 ? "PM" : "AM";
+      hrs = hrs % 12 || 12;
+      return `${day} ${mon}, ${hrs}:${mins} ${ampm}`;
+    }
+
+    function setNowTime() {
+      document.getElementById("editTime").value = formatNowTime();
+    }
+
+    function updateTokenUI() {
+      const saved = localStorage.getItem(TOKEN_KEY);
+      if (saved) {
+        document.getElementById("tokenInputWrap").style.display = "none";
+        document.getElementById("tokenSavedWrap").style.display = "flex";
+      } else {
+        document.getElementById("tokenInputWrap").style.display = "block";
+        document.getElementById("tokenSavedWrap").style.display = "none";
+        document.getElementById("ghTokenInput").value = "";
+      }
+    }
+
+    function clearToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      updateTokenUI();
+    }
+
+    function createEditRowHtml(item = "", unit = "", rate = "", note = "") {
+      const div = document.createElement("div");
+      div.className = "edit-card";
+      div.innerHTML = `
+        <div class="edit-card-top">
+          <input class="ed-item" type="text" placeholder="Item (jaise Jewellery Rate)" value="${escapeHtml(item)}" />
+          <button class="del-btn" onclick="this.closest('.edit-card').remove()">Hatao</button>
+        </div>
+        <div class="edit-grid">
+          <input class="ed-rate" type="text" placeholder="Rate (jaise ₹980)" value="${escapeHtml(rate)}" />
+          <input class="ed-unit" type="text" placeholder="Unit (jaise Per 10 Gram)" value="${escapeHtml(unit)}" />
+        </div>
+        <div style="margin-top:8px;">
+          <input class="ed-note" type="text" placeholder="Note (jaise Live, Up, Down, Making alag)" value="${escapeHtml(note)}" />
+        </div>
+      `;
+      return div;
+    }
+
+    function addEditRow() {
+      const container = document.getElementById("editItemsContainer");
+      container.appendChild(createEditRowHtml("", "Per 10 Gram", "₹", ""));
+    }
+
+    function openAdmin() {
+      updateTokenUI();
+      document.getElementById("editTime").value = formatNowTime();
+      document.getElementById("editNotice").value = currentData.notice || "";
+      document.getElementById("editWhatsapp").value = currentData.whatsapp || "";
+
+      const container = document.getElementById("editItemsContainer");
+      container.innerHTML = "";
+      (currentData.rates || []).forEach(r => {
+        container.appendChild(createEditRowHtml(r.item, r.unit, r.rate, r.note));
+      });
+
+      const msgEl = document.getElementById("adminMsg");
+      msgEl.textContent = "";
+      msgEl.className = "admin-msg";
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    async function saveLiveRates() {
+      const msgEl = document.getElementById("adminMsg");
+      const btn = document.getElementById("saveLiveBtn");
+
+      const token = (localStorage.getItem(TOKEN_KEY) || document.getElementById("ghTokenInput").value).trim();
+      if (!token) {
+        msgEl.textContent = "Pehle apna GitHub Secret Token paste karein.";
+        msgEl.className = "admin-msg err";
+        return;
+      }
+
+      const rows = document.querySelectorAll("#editItemsContainer .edit-card");
+      const newRates = [];
+      rows.forEach(row => {
+        const item = row.querySelector(".ed-item").value.trim();
+        const unit = row.querySelector(".ed-unit").value.trim();
+        const rate = row.querySelector(".ed-rate").value.trim();
+        const note = row.querySelector(".ed-note").value.trim();
+        if (item && rate) {
+          newRates.push({ item, unit, rate, note });
+        }
+      });
+
+      if (newRates.length === 0) {
+        msgEl.textContent = "Kam se kam ek item aur uska rate bhariye.";
+        msgEl.className = "admin-msg err";
+        return;
+      }
+
+      const payloadData = {
+        updateTime: document.getElementById("editTime").value.trim() || formatNowTime(),
+        notice: document.getElementById("editNotice").value.trim(),
+        whatsapp: document.getElementById("editWhatsapp").value.replace(/\D/g, "") || "919876543210",
+        rates: newRates
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Live Update ho raha hai...";
+      msgEl.textContent = "";
+
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${DATA_FILE}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        // Purani file ka SHA check karein (agar file pehle se bani hai)
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers, cache: "no-store" });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status === 401) {
+          throw new Error("Token galat ya expire ho gaya hai.");
+        } else if (getRes.status !== 404) {
+          throw new Error("GitHub se connect nahi ho paya (Code " + getRes.status + ").");
+        }
+
+        const bodyObj = {
+          message: "Update FP rate: " + payloadData.updateTime,
+          content: encodeBase64Unicode(JSON.stringify(payloadData, null, 2)),
+          branch: GH_BRANCH
+        };
+        if (sha) bodyObj.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(bodyObj)
+        });
+
+        if (!putRes.ok) {
+          if (putRes.status === 401) throw new Error("Token galat hai. Sahi token dalein.");
+          if (putRes.status === 403) throw new Error("Token mein 'Contents: Read and write' permission on karein.");
+          throw new Error("Save fail hua (Code " + putRes.status + "). Dobara try karein.");
+        }
+
+        // Token is phone par save karein taaki baar-baar na dalna pade
+        localStorage.setItem(TOKEN_KEY, token);
+        renderApp(payloadData, "FP rate • Abhi update kiya gaya");
+        msgEl.textContent = "Naya rate live save ho gaya!";
+        msgEl.className = "admin-msg ok";
+
+        setTimeout(() => {
+          closeAdmin();
+        }, 900);
+      } catch (err) {
+        msgEl.textContent = err.message || "Network error. Dobara try karein.";
+        msgEl.className = "admin-msg err";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Live Karein";
+      }
+    }
+
+    // ================= WHATSAPP & SHARE =================
+    function openWhatsApp() {
+      const num = currentData.whatsapp || "919876543210";
+      const msg = "Namaste! Maine FP rate app par aaj ka Silver & Jewellery rate dekha. Mujhe rate/booking ke baare mein puchhna hai.";
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function shareRates() {
+      let text = `*FP rate - Aaj ka Silver & Jewellery Rate*\n(${currentData.updateTime})\n\n`;
+      (currentData.rates || []).forEach(r => {
+        text += `• ${r.item} (${r.unit}): ${r.rate}\n`;
+      });
+      if (currentData.notice) text += `\nNote: ${currentData.notice}\n`;
+      text += `\nLive rate dekhein: ${window.location.href}`;
+
+      if (navigator.share) {
+        navigator.share({ title: "FP rate", text: text }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      }
+    }
+
+    loadRates();
+    setInterval(() => loadRates(false), 180000);
+  </script>
+</body>
+</html>
